@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatomia de um foguete</title>
+<meta name="claude:search" content="Prancha técnica interativa, em estilo blueprint, que mostra a anatomia de um foguete orbital genérico de dois estágios: coifa, carga útil, tanques, motores, interestágio e demais partes, cada uma clicável com sua função explicada. Um simulador percorre as fases do voo, da decolagem à separação da carga útil, e uma calculadora da equação de Tsiolkovsky mostra por que os foguetes se dividem em estágios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bp:light-dark(#1a4fb0,#0f2c66);--bp2:light-dark(#123c8a,#0a1f4a);--paper:light-dark(#ffffff,#0b1734);--ink:light-dark(#0e1a33,#e9efff);--mut:light-dark(#4a5878,#a9b7d8);--acc:#ff6b3d;--ln:rgba(255,255,255,.88);--pf:rgba(255,255,255,.10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,5.4vw,56px)}
+h2{font-size:clamp(28px,3.6vw,40px)}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+
+/* hero */
+.hero{background:var(--bp);color:#fff;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:28px 28px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "f" "p";gap:24px 48px}
+@media(min-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"t f" "p f";align-items:start}}
+.ti{grid-area:t}.fig{grid-area:f;margin:0}.pan{grid-area:p}
+.ti p{font-size:17px;max-width:60ch;margin:14px 0 0;color:rgba(255,255,255,.86)}
+.fig svg{display:block;width:100%;height:auto;max-height:min(92vh,1100px);margin:0 auto}
+.fig figcaption{font-size:14px;color:rgba(255,255,255,.75);text-align:center;margin-top:8px}
+
+.card{background:var(--bp2);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:20px 22px}
+.card+.card{margin-top:16px}
+.card h2{font-size:clamp(26px,3vw,34px)}
+.tag{display:inline-block;margin:8px 0 0;font-size:14px;color:var(--acc);font-weight:600}
+.card p{margin:10px 0 0}
+.num{color:rgba(255,255,255,.9)}
+.num b{color:var(--acc);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:600}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1b0b04}
+.btn:disabled{opacity:.4;cursor:default}
+.hint{font-size:14px;color:rgba(255,255,255,.7);margin-left:auto}
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+.steps button{height:12px;border:0;border-radius:3px;background:rgba(255,255,255,.25);padding:0}
+.steps button.on{background:var(--acc)}
+.steps button:hover{background:rgba(255,255,255,.5)}
+.ph{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:24px;font-weight:600;margin-top:12px}
+
+/* drawing */
+.pt{cursor:pointer;outline:none}
+.pt path,.pt rect,.pt ellipse{fill:var(--pf);stroke:var(--ln);stroke-width:1.6;transition:fill .25s}
+.pt:hover path,.pt:hover rect{fill:rgba(255,255,255,.26)}
+.pt.on path,.pt.on rect,.pt.on ellipse{fill:var(--acc);fill-opacity:.8}
+#p-coifa.on path{fill-opacity:.4}
+.pt rect.gh{fill:rgba(255,255,255,.04)}.pt.on rect.gh{fill:var(--acc);fill-opacity:.3}
+.pt .dt,.pt:hover .dt,.pt.on .dt{fill:none;stroke-width:1}
+.sk{fill:none;stroke:var(--ln);stroke-width:2}
+.dt{stroke:var(--ln);stroke-width:1;opacity:.55;fill:none}
+.lb{cursor:pointer}
+.lb text{fill:#fff;font:500 17px Barlow,sans-serif}
+.lb line{stroke:rgba(255,255,255,.7);stroke-width:1.2}
+.lb circle{fill:#fff}
+.lb.on text{fill:var(--acc);font-weight:600}
+.lb.on line{stroke:var(--acc)}.lb.on circle{fill:var(--acc)}
+.br{stroke:rgba(255,255,255,.55);stroke-width:1.2;fill:none}
+.brt{fill:rgba(255,255,255,.7);font:500 14px Barlow,sans-serif}
+#s1,#s2,#fL,#fR,#p-carga,#pl1,#pl2,#pad,#vq,#lbs,#brs{transition:transform 1s ease,opacity .7s ease;transform-box:fill-box}
+#s1,#s2,#p-carga{transform-origin:50% 50%}
+#fL{transform-origin:0% 100%}#fR{transform-origin:100% 100%}
+#pl1,#pl2,#vq{opacity:0}
+.g1 #lbs,.g1 #brs{opacity:0;pointer-events:none}
+.g1 #pad{opacity:0}
+.g1:not(.g3) #pl1{opacity:1}
+.g2:not(.g3) #vq{opacity:1}
+.g3 #s1{transform:translateY(320px);opacity:0}
+.g4:not(.g6) #pl2{opacity:1}
+.g5 #fL{transform:translate(-70px,30px) rotate(-32deg);opacity:0}
+.g5 #fR{transform:translate(70px,30px) rotate(32deg);opacity:0}
+.g6 #s2{transform:translateY(150px);opacity:.25}
+.g6 #p-carga{transform:translateY(-36px)}
+.fl{transform-box:fill-box;transform-origin:50% 0;animation:fl .18s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scaleY(.9)}}
+
+/* staging */
+.why .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:32px 56px}
+@media(min-width:900px){.why .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.why p{max-width:62ch}
+.eq{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:clamp(30px,4vw,42px);font-weight:500;color:var(--bp);margin:18px 0 4px}
+:root[data-theme=dark] .eq{color:#8fb4ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .eq{color:#8fb4ff}}
+.calc{border:1px solid light-dark(#cdd6ea,#24365f);border-radius:12px;padding:22px}
+.calc label{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-top:14px}
+.calc label span{color:var(--mut);font-weight:500}
+.calc input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+.bars{margin-top:18px;display:grid;gap:16px}
+.bar h3{font-size:22px}
+.bar .tr{display:flex;height:30px;border-radius:6px;overflow:hidden;margin-top:8px;background:light-dark(#e6ebf6,#1a2a50)}
+.bar .pr{background:var(--bp)}
+:root[data-theme=dark] .bar .pr{background:#3d6fd6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar .pr{background:#3d6fd6}}
+.bar .rs{background:var(--acc)}
+.bar p{margin:6px 0 0;font-size:15px;color:var(--mut)}
+.bar p b{color:var(--ink)}
+.note{font-size:14px;color:var(--mut);margin-top:14px}
+
+/* sources */
+.src{background:var(--bp2);color:#fff}
+.src ul{margin:14px 0 0;padding-left:1.1em;display:grid;gap:8px;max-width:80ch}
+.src a{text-underline-offset:3px}
+.src p{color:rgba(255,255,255,.8);max-width:80ch}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+  <div class="ti">
+    <h1>Anatomia de um foguete</h1>
+    <p>Um lançador orbital genérico de dois estágios, movido a oxigênio líquido e querosene, desenhado em corte. Toque em qualquer parte para ver o que ela faz, ou simule o voo da plataforma até a órbita.</p>
+  </div>
+
+  <figure class="fig">
+    <svg id="rk" viewBox="0 0 560 1080" role="img" aria-label="Corte de um foguete de dois estágios com quinze partes identificadas, da coifa no topo aos motores e aletas na base.">
+      <defs>
+        <linearGradient id="gf" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff6c8"/><stop offset=".35" stop-color="#ffb347"/><stop offset="1" stop-color="#ff6b3d" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+
+      <!-- plataforma -->
+      <g id="pad">
+        <path class="sk" d="M140 1012 H420"/>
+        <path class="dt" d="M150 1012 l-12 14 M175 1012 l-12 14 M200 1012 l-12 14 M225 1012 l-12 14 M335 1012 l-12 14 M360 1012 l-12 14 M385 1012 l-12 14 M410 1012 l-12 14"/>
+      </g>
+
+      <!-- cone de vapor (Max-Q) -->
+      <g id="vq"><path d="M178 520 Q280 360 382 520" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 7" opacity=".8"/><path d="M196 560 Q280 420 364 560" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="4 8" opacity=".5"/></g>
+
+      <!-- 1º estágio -->
+      <g id="s1">
+        <g id="pl1"><path class="fl" d="M246 1000 H314 C326 1030 306 1062 280 1078 C254 1062 234 1030 246 1000 Z" fill="url(#gf)"/></g>
+        <g class="pt" id="p-interestagio" data-id="interestagio"><rect class="gh" x="240" y="440" width="80" height="124"/><path class="dt" d="M240 470 H250 M310 470 H320 M240 534 H250 M310 534 H320"/></g>
+        <rect class="sk" x="240" y="564" width="80" height="380"/>
+        <g class="pt" id="p-lox1" data-id="lox1"><rect x="247" y="571" width="66" height="148" rx="20"/></g>
+        <g class="pt" id="p-intertanque" data-id="intertanque"><rect x="240" y="722" width="80" height="26"/><path class="dt" d="M254 722 V748 M268 722 V748 M282 722 V748 M296 722 V748 M310 722 V748"/></g>
+        <g class="pt" id="p-rp1" data-id="rp1"><rect x="247" y="751" width="66" height="144" rx="20"/></g>
+        <g class="pt" id="p-linha" data-id="linha"><rect x="296" y="712" width="8" height="192" rx="4"/></g>
+        <g class="pt" id="p-empuxo" data-id="empuxo"><rect x="240" y="898" width="80" height="46"/><path class="dt" d="M240 898 L280 944 L320 898 M260 898 V944 M300 898 V944"/></g>
+        <g class="pt" id="p-aletas" data-id="aletas"><path d="M240 878 L212 958 L212 992 L240 944 Z"/><path d="M320 878 L348 958 L348 992 L320 944 Z"/></g>
+        <g class="pt" id="p-motores" data-id="motores">
+          <path d="M249 944 H263 C265 962 268 984 269 1000 H243 C244 984 247 962 249 944 Z"/>
+          <path d="M297 944 H311 C313 962 316 984 317 1000 H291 C292 984 295 962 297 944 Z"/>
+          <path d="M273 944 H287 C289 962 292 984 293 1000 H267 C268 984 271 962 273 944 Z"/>
+        </g>
+      </g>
+
+      <!-- 2º estágio -->
+      <g id="s2">
+        <g id="pl2"><path class="fl" d="M246 540 H314 C330 580 304 616 280 630 C256 616 230 580 246 540 Z" fill="url(#gf)"/></g>
+        <rect class="sk" x="240" y="232" width="80" height="208"/>
+        <g class="pt" id="p-avionica" data-id="avionica"><rect x="240" y="232" width="80" height="18"/><path class="dt" d="M252 241 h6 M266 241 h6 M280 241 h6 M294 241 h6"/></g>
+        <g class="pt" id="p-lox2" data-id="lox2"><rect x="247" y="254" width="66" height="80" rx="18"/></g>
+        <g class="pt" id="p-rp2" data-id="rp2"><rect x="247" y="338" width="66" height="76" rx="18"/></g>
+        <g class="pt" id="p-motor2" data-id="motor2"><rect x="268" y="416" width="24" height="22"/><path d="M272 438 H288 C296 470 309 505 315 540 H245 C251 505 264 470 272 438 Z"/></g>
+        <g class="pt" id="p-adaptador" data-id="adaptador"><path d="M258 192 H302 L318 230 H242 Z"/></g>
+      </g>
+
+      <!-- carga útil -->
+      <g class="pt" id="p-carga" data-id="carga">
+        <rect x="257" y="120" width="46" height="70" rx="3"/>
+        <rect x="249" y="126" width="7" height="58"/><rect x="304" y="126" width="7" height="58"/>
+        <path d="M263 118 Q280 98 297 118 Z"/>
+        <path class="dt" d="M280 104 V90 M257 144 H303 M257 166 H303"/>
+      </g>
+
+      <!-- coifa -->
+      <g class="pt" id="p-coifa" data-id="coifa">
+        <g id="fL"><path d="M280 40 C262 58 234 108 232 170 V232 H280 Z"/></g>
+        <g id="fR"><path d="M280 40 C298 58 326 108 328 170 V232 H280 Z"/></g>
+      </g>
+
+      <!-- divisões por estágio -->
+      <g id="brs">
+        <path class="br" d="M528 40 H534 V230 H528 M528 236 H534 V436 H528 M528 444 H534 V1000 H528"/>
+        <text class="brt" transform="translate(552 135) rotate(90)" text-anchor="middle">Carga e coifa</text>
+        <text class="brt" transform="translate(552 336) rotate(90)" text-anchor="middle">2º estágio</text>
+        <text class="brt" transform="translate(552 722) rotate(90)" text-anchor="middle">1º estágio</text>
+      </g>
+
+      <g id="lbs"></g>
+    </svg>
+    <figcaption>Modelo genérico em corte; proporções simplificadas para leitura.</figcaption>
+  </figure>
+
+  <div class="pan">
+    <section class="card" aria-live="polite">
+      <h2 id="pn">Coifa</h2>
+      <span class="tag" id="ps">Topo do veículo</span>
+      <p id="pd"></p>
+      <p class="num" id="pk"></p>
+      <div class="row">
+        <button class="btn" id="pp" type="button">Parte anterior</button>
+        <button class="btn" id="px" type="button">Próxima parte</button>
+        <span class="hint" id="pc"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Simular o voo</h2>
+      <div class="steps" id="st"></div>
+      <div class="ph" id="fn"></div>
+      <p id="fd"></p>
+      <div class="row">
+        <button class="btn" id="fb" type="button">Voltar</button>
+        <button class="btn pri" id="ff" type="button">Avançar fase</button>
+      </div>
+    </section>
+  </div>
+</div>
+</header>
+
+<section class="band why">
+<div class="wrap">
+  <div>
+    <h2>Dois estágios porque um só não chega à órbita</h2>
+    <p>Todo o desenho acima existe para resolver uma conta. A equação de Tsiolkovsky diz que o ganho de velocidade de um foguete depende apenas da velocidade com que ele expele os gases e da razão entre sua massa cheia e vazia:</p>
+    <div class="eq">Δv = vₑ · ln(m₀ ⁄ m<sub>f</sub>)</div>
+    <p>Para entrar em órbita baixa é preciso acumular cerca de 9,4 km/s, já somadas as perdas por gravidade e arrasto. Com querosene e oxigênio, a exaustão efetiva fica em torno de 3 km/s. Em um único estágio, quase toda a massa de decolagem teria de ser propelente, sobrando uma fração mínima para tanques, motores e carga.</p>
+    <p>Dividir o veículo resolve o impasse: quando o primeiro estágio esvazia, seus tanques e motores — agora peso morto — são descartados, e o segundo estágio recomeça a conta com uma massa muito menor. É por isso que o interestágio, as travas de separação e o motor de vácuo existem.</p>
+  </div>
+
+  <div class="calc">
+    <h3 style="font-size:26px">Calcule a fração de propelente</h3>
+    <label for="ve">Velocidade de exaustão efetiva <span id="vev"></span></label>
+    <input type="range" id="ve" min="2.5" max="4.5" step="0.1" value="3.1">
+    <label for="dv">Δv necessário <span id="dvv"></span></label>
+    <input type="range" id="dv" min="7.5" max="12" step="0.1" value="9.4">
+    <div class="bars" id="bars"></div>
+    <p class="note">Modelo idealizado: Δv repartido igualmente entre estágios iguais. Em azul, a parte de cada estágio que precisa ser propelente; em laranja, o que sobra para estrutura, motores, estágios superiores e carga.</p>
+  </div>
+</div>
+</section>
+
+<footer class="band src">
+<div class="wrap">
+  <h2>Fontes</h2>
+  <ul>
+    <li><a href="https://www.grc.nasa.gov/www/k-12/rocket/rockpart.html">NASA Glenn Research Center — Beginner's Guide to Rockets: Rocket Parts</a></li>
+    <li><a href="https://www.grc.nasa.gov/www/k-12/rocket/rktpow.html">NASA Glenn Research Center — Ideal Rocket Equation</a></li>
+    <li><a href="https://www.esa.int/Enabling_Support/Space_Transportation">ESA — Space Transportation</a></li>
+    <li><a href="https://en.wikipedia.org/wiki/Multistage_rocket">Multistage rocket — visão geral e referências</a></li>
+    <li><a href="https://en.wikipedia.org/wiki/Tsiolkovsky_rocket_equation">Tsiolkovsky rocket equation — derivação e exemplos</a></li>
+  </ul>
+  <p>O modelo não reproduz nenhum lançador específico. Valores marcados com “cerca de” são ordens de grandeza típicas de veículos a oxigênio líquido e querosene.</p>
+</div>
+</footer>
+
+<script>
+{
+const P=[
+ {id:'coifa',nm:'Coifa',lb:['Coifa'],st:'Topo do veículo',s:'l',ax:240,ay:120,ly:102,
+  d:'Casca aerodinâmica, em geral de compósito de fibra de carbono, que protege a carga útil do arrasto, do aquecimento e da carga acústica da subida. Divide-se em duas metades, ejetadas assim que o veículo deixa a atmosfera densa — a partir daí ela é só massa morta.',
+  k:'A ejeção costuma ocorrer acima de <b>cerca de 100 km</b> de altitude.'},
+ {id:'carga',nm:'Carga útil',lb:['Carga útil'],st:'Topo do veículo',s:'r',ax:303,ay:150,ly:155,
+  d:'A razão de existir do foguete: satélite, sonda ou cápsula. Viaja com painéis solares e antenas recolhidos e só se desdobra depois da separação, já em órbita.',
+  k:'Em lançadores atuais, costuma representar <b>de 2% a 5%</b> da massa na decolagem.'},
+ {id:'adaptador',nm:'Adaptador de carga útil',lb:['Adaptador de','carga útil'],st:'Interface carga–2º estágio',s:'l',ax:250,ay:216,ly:204,
+  d:'Estrutura cônica que une a carga ao estágio superior e transmite as cargas de voo. Abriga o mecanismo de separação, em geral uma cinta de fixação liberada por dispositivos pirotécnicos, com molas que empurram o satélite para longe.',
+  k:'Interfaces <b>padronizadas</b> permitem que um mesmo satélite voe em lançadores diferentes.'},
+ {id:'avionica',nm:'Aviônica',lb:['Aviônica'],st:'2º estágio',s:'r',ax:320,ay:241,ly:246,
+  d:'O cérebro do veículo: computadores de voo, unidade de medição inercial, receptores de navegação, rádios de telemetria e o sistema de terminação de voo. Calcula a trajetória em tempo real e comanda o direcionamento dos motores de ambos os estágios.',
+  k:'Computadores <b>redundantes</b> votam entre si para tolerar a falha de um deles.'},
+ {id:'lox2',nm:'Tanque de oxidante (LOX)',lb:['Tanque de LOX'],st:'2º estágio',s:'l',ax:247,ay:294,ly:299,
+  d:'Guarda oxigênio líquido criogênico. As paredes, finas, de liga de alumínio-lítio, ganham rigidez com a própria pressurização, normalmente feita com hélio armazenado em garrafas de alta pressão.',
+  k:'O oxigênio líquido é mantido a <b>cerca de −183 °C</b>.'},
+ {id:'rp2',nm:'Tanque de combustível',lb:['Tanque de','querosene'],st:'2º estágio',s:'r',ax:313,ay:376,ly:370,
+  d:'Querosene refinado de grau aeroespacial (RP-1). É bem menor que o do primeiro estágio porque o segundo estágio só trabalha depois que o veículo já perdeu a maior parte de sua massa.',
+  k:'Razão de mistura típica: <b>cerca de 2,3 a 2,7 kg</b> de oxigênio por quilo de querosene.'},
+ {id:'motor2',nm:'Motor do 2º estágio',lb:['Motor do','2º estágio'],st:'2º estágio',s:'l',ax:252,ay:500,ly:490,
+  d:'Motor único otimizado para o vácuo, com bocal muito alongado: sem pressão atmosférica externa, expandir mais os gases rende mais impulso por quilo de propelente. Em geral pode ser religado em órbita para circularizar a trajetória ou liberar cargas em pontos diferentes.',
+  k:'Bocais de vácuo chegam a razões de expansão <b>da ordem de 100:1 ou mais</b>, contra cerca de 15:1 a 20:1 ao nível do mar.'},
+ {id:'interestagio',nm:'Interestágio',lb:['Interestágio'],st:'1º estágio',s:'r',ax:320,ay:548,ly:553,
+  d:'Cilindro oco que liga os dois estágios e protege o bocal do motor superior. Na separação, travas são liberadas e pistões pneumáticos ou cargas pirotécnicas afastam os estágios; o interestágio vai embora com o primeiro.',
+  k:'O motor superior só acende <b>alguns segundos</b> depois da separação, quando os estágios já estão afastados.'},
+ {id:'lox1',nm:'Tanque de oxidante (LOX)',lb:['Tanque de LOX'],st:'1º estágio',s:'l',ax:247,ay:645,ly:650,
+  d:'O maior volume do veículo. Fica acima do querosene porque o oxigênio é mais denso: concentrar massa à frente mantém o centro de gravidade adiante do centro de pressão e torna o voo mais estável.',
+  k:'Densidade do LOX: <b>cerca de 1,14 kg/L</b>; do querosene, cerca de 0,81 kg/L.'},
+ {id:'intertanque',nm:'Intertanque',lb:['Intertanque'],st:'1º estágio',s:'r',ax:320,ay:735,ly:740,
+  d:'Anel estrutural entre os dois tanques do primeiro estágio. Não guarda propelente: transmite cargas entre os tanques e costuma alojar cabos, aviônica auxiliar e as conexões de abastecimento vindas da torre.',
+  k:'É uma das regiões mais <b>reforçadas</b> do veículo, por ser junção de duas estruturas pressurizadas.'},
+ {id:'linha',nm:'Linha de alimentação de LOX',lb:['Linha de','alimentação'],st:'1º estágio',s:'r',ax:304,ay:806,ly:798,
+  d:'Duto que desce do tanque de oxigênio, atravessa o tanque de querosene e entrega o oxidante às turbobombas dos motores. Isolamento térmico e supressão de oscilações de pressão — o chamado efeito pogo — são críticos aqui.',
+  k:'As turbobombas elevam os propelentes a pressões <b>da ordem de cem bar ou mais</b> antes da câmara.'},
+ {id:'rp1',nm:'Tanque de combustível',lb:['Tanque de','querosene'],st:'1º estágio',s:'l',ax:247,ay:826,ly:818,
+  d:'Querosene (RP-1), denso e estável à temperatura ambiente, o que simplifica o armazenamento em comparação com o hidrogênio líquido. É atravessado pela linha que leva o oxigênio até os motores.',
+  k:'Outras combinações: <b>hidrogênio e oxigênio</b> líquidos (mais eficientes, tanques enormes), metano e oxigênio, ou propelente sólido em propulsores auxiliares.'},
+ {id:'empuxo',nm:'Seção de empuxo',lb:['Seção de','empuxo'],st:'1º estágio',s:'r',ax:320,ay:918,ly:912,
+  d:'Estrutura reforçada que recebe a força dos motores e a distribui para o resto do veículo. Abriga os atuadores que inclinam os motores — o gimbal — para pilotar o foguete em arfagem e guinada.',
+  k:'Desvios de <b>poucos graus</b> no eixo dos motores bastam para controlar a trajetória.'},
+ {id:'aletas',nm:'Aletas estabilizadoras',lb:['Aletas'],st:'1º estágio',s:'l',ax:222,ay:950,ly:955,
+  d:'Superfícies fixas que deslocam o centro de pressão para trás e dão estabilidade passiva, como as penas de uma flecha. Muitos lançadores grandes as dispensam e confiam apenas no direcionamento dos motores: economizam massa e arrasto, mas passam a exigir controle ativo permanente.',
+  k:'Comuns em foguetes de sondagem e modelos; <b>raras</b> em lançadores orbitais modernos.'},
+ {id:'motores',nm:'Motores do 1º estágio',lb:['Motores','principais'],st:'1º estágio',s:'r',ax:311,ay:984,ly:994,
+  d:'Vários motores de bocal curto, projetados para funcionar ao nível do mar. Cada um combina turbobomba, câmara de combustão e bocal convergente-divergente, que acelera os gases a velocidade supersônica.',
+  k:'Na decolagem, a relação empuxo/peso fica tipicamente <b>entre 1,2 e 1,5</b>.'}
+];
+const F=[
+ ['Na plataforma','Tanques cheios e pressurizados. O oxigênio líquido ferve continuamente e é reposto até os minutos finais da contagem regressiva.'],
+ ['Decolagem','Os motores do 1º estágio atingem empuxo pleno e as garras de fixação liberam o veículo. Logo após deixar a torre, o foguete começa a inclinar-se para ganhar velocidade horizontal.'],
+ ['Max-Q','Por volta de um minuto após a decolagem, o veículo atravessa a pressão dinâmica máxima. Os motores podem ser reduzidos por alguns segundos para aliviar a estrutura.'],
+ ['MECO e separação','O 1º estágio desliga os motores, as travas do interestágio se abrem e o estágio inferior fica para trás — cai no mar ou volta para pousar, conforme o projeto.'],
+ ['Ignição do 2º estágio','O motor de vácuo acende acima da maior parte da atmosfera e segue acelerando um veículo agora muito mais leve.'],
+ ['Ejeção da coifa','Acima de cerca de 100 km o aquecimento aerodinâmico deixa de ameaçar a carga: as duas metades da coifa se abrem e se afastam.'],
+ ['SECO e separação da carga','O 2º estágio desliga ao atingir a órbita desejada e a carga útil é liberada para abrir painéis e antenas.']
+];
+const $=i=>document.getElementById(i);
+const rk=$('rk'),NS='http://www.w3.org/2000/svg';
+let cur=0,ph=0;
+
+$('lbs').innerHTML=P.map((p,i)=>{
+  const l=p.s==='l',tx=l?200:360,ex=l?206:354;
+  const t=p.lb.map((s,j)=>`<tspan x="${tx}" dy="${j?20:0}">${s}</tspan>`).join('');
+  return `<g class="lb" data-i="${i}" id="l-${p.id}"><line x1="${p.ax}" y1="${p.ay}" x2="${ex}" y2="${p.ly-6}"/><circle cx="${p.ax}" cy="${p.ay}" r="3.2"/><text x="${tx}" y="${p.ly}" text-anchor="${l?'end':'start'}">${t}</text></g>`;
+}).join('');
+
+for(const g of rk.querySelectorAll('.pt')){
+  g.setAttribute('tabindex','0');g.setAttribute('role','button');
+  const i=P.findIndex(p=>p.id===g.dataset.id);
+  g.setAttribute('aria-label',P[i].nm+', '+P[i].st);
+  g.addEventListener('click',()=>pick(i,true));
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i,true)}});
+}
+for(const g of rk.querySelectorAll('.lb'))g.addEventListener('click',()=>pick(+g.dataset.i,true));
+
+function pick(i,user){
+  cur=(i+P.length)%P.length;const p=P[cur];
+  for(const e of rk.querySelectorAll('.on'))e.classList.remove('on');
+  $('p-'+p.id).classList.add('on');$('l-'+p.id).classList.add('on');
+  $('pn').textContent=p.nm;$('ps').textContent=p.st;$('pd').textContent=p.d;
+  $('pk').innerHTML='Em números: '+p.k;
+  $('pc').textContent=(cur+1)+' de '+P.length;
+  if(user&&ph)fly(0);
+}
+$('pp').onclick=()=>pick(cur-1,true);
+$('px').onclick=()=>pick(cur+1,true);
+
+$('st').innerHTML=F.map((f,i)=>`<button type="button" data-i="${i}" aria-label="Fase: ${f[0]}"></button>`).join('');
+for(const b of $('st').children)b.onclick=()=>fly(+b.dataset.i);
+function fly(n){
+  ph=Math.max(0,Math.min(F.length-1,n));
+  for(let k=1;k<F.length;k++)rk.classList.toggle('g'+k,ph>=k);
+  [...$('st').children].forEach((b,i)=>b.classList.toggle('on',i<=ph));
+  $('fn').textContent=F[ph][0];$('fd').textContent=F[ph][1];
+  $('fb').disabled=ph===0;
+  $('ff').textContent=ph===F.length-1?'Reiniciar':'Avançar fase';
+}
+$('fb').onclick=()=>fly(ph-1);
+$('ff').onclick=()=>fly(ph===F.length-1?0:ph+1);
+
+const fmt=(x,d=1)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+function calc(){
+  const ve=+$('ve').value,dv=+$('dv').value;
+  $('vev').textContent=fmt(ve)+' km/s';$('dvv').textContent=fmt(dv)+' km/s';
+  $('bars').innerHTML=[1,2,3].map(n=>{
+    const R=Math.exp(dv/(n*ve)),pf=1-1/R,rest=1-pf;
+    return `<div class="bar"><h3>${n} ${n>1?'estágios':'estágio'}</h3><div class="tr"><div class="pr" style="width:${(pf*100).toFixed(1)}%"></div><div class="rs" style="width:${(rest*100).toFixed(1)}%"></div></div><p>Cada estágio: <b>${fmt(pf*100)}% propelente</b>, sobram ${fmt(rest*100)}% · razão de massa ${fmt(R,2)}</p></div>`;
+  }).join('');
+}
+$('ve').oninput=calc;$('dv').oninput=calc;
+
+pick(0,false);fly(0);calc();
+}
+</script>
+</body>
+</html>
